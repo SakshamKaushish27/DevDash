@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A personal dashboard for exploring GitHub profiles, repositories, languages, and activity."
+    />
+    <meta name="theme-color" content="#f6f7fb" />
+    <title>DevDash — GitHub profile dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("devdash-theme");
+        const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+        document.documentElement.dataset.theme = savedTheme || preferredTheme;
+      } catch {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="DevDash home">
+          <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+          <span>dev<span class="brand-accent">dash</span></span>
+        </a>
+        <div class="topbar-actions">
+          <span class="api-label"><span class="status-dot"></span> GitHub public API</span>
+          <button class="theme-toggle icon-button" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme">
+            <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+            <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"></path></svg>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="intro-row" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> YOUR DEVELOPER SNAPSHOT</p>
+            <h1 id="page-title">Code, at a glance.</h1>
+            <p class="intro-copy">A little window into someone’s world on GitHub.</p>
+          </div>
+          <form class="search-form" id="search-form" role="search">
+            <label class="sr-only" for="username-input">GitHub username</label>
+            <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
+            <span class="input-prefix">github.com/</span>
+            <input id="username-input" name="username" type="text" placeholder="username" autocomplete="off" autocapitalize="none" spellcheck="false" />
+            <button class="search-button" id="search-button" type="submit">
+              <span>Explore</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"></path></svg>
+            </button>
+          </form>
+        </section>
+
+        <div class="alert" id="alert" role="alert" hidden></div>
+        <div class="loading-state" id="loading-state" role="status" aria-live="polite" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Gathering the good stuff…</span>
+        </div>
+
+        <section class="profile-card panel" id="profile-card" aria-label="GitHub profile">
+          <div class="profile-content" id="profile-content">
+            <div class="profile-empty">
+              <div class="empty-avatar" aria-hidden="true"><span>&lt;/&gt;</span></div>
+              <div>
+                <p class="profile-empty-title">Your next profile is one search away</p>
+                <p class="profile-empty-copy">Enter a GitHub username above to see their stats, projects, and recent activity.</p>
+              </div>
+            </div>
+          </div>
+          <div class="profile-spark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </section>
+
+        <section class="dashboard-grid" aria-label="GitHub dashboard details">
+          <article class="panel repos-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">WHAT THEY’RE BUILDING</p>
+                <h2>Top repositories <span class="heading-count" id="repo-count"></span></h2>
+              </div>
+              <span class="heading-icon repo-heading-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 3.8h10l4 4v12.4H5z"></path><path d="M15 3.8v4h4M8.5 12h7M8.5 15.5h7"></path></svg>
+              </span>
+            </div>
+            <div class="repo-list" id="repo-list">
+              <p class="panel-empty">Repositories will show up here.</p>
+            </div>
+          </article>
+
+          <article class="panel languages-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">THEIR TOOLKIT</p>
+                <h2>Languages</h2>
+              </div>
+              <span class="heading-icon language-heading-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-12-4 14"></path></svg>
+              </span>
+            </div>
+            <p class="panel-subtitle">Share of public repositories by primary language</p>
+            <div class="chart-wrap" id="chart-wrap">
+              <canvas id="language-chart" aria-label="Primary languages across public repositories" role="img"></canvas>
+              <div class="chart-empty">Your language mix will appear here.</div>
+            </div>
+            <div class="language-legend" id="language-legend"></div>
+          </article>
+
+          <article class="panel activity-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">FRESH OFF THE KEYBOARD</p>
+                <h2>Recent activity</h2>
+              </div>
+              <span class="heading-icon activity-heading-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"></path></svg>
+              </span>
+            </div>
+            <div class="activity-list" id="activity-list">
+              <p class="panel-empty">Recent public events will appear here.</p>
+            </div>
+          </article>
+
+          <article class="panel goals-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">MAKE TODAY COUNT</p>
+                <h2>Daily goals <span class="goal-progress" id="goal-progress">0 / 0</span></h2>
+              </div>
+              <span class="heading-icon goals-heading-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path><path d="M21 12a9 9 0 1 1-2.6-6.4"></path></svg>
+              </span>
+            </div>
+            <form class="goal-form" id="goal-form">
+              <label class="sr-only" for="goal-input">Add a coding goal</label>
+              <input id="goal-input" type="text" maxlength="120" placeholder="Add a coding goal…" autocomplete="off" />
+              <button class="add-goal-button" type="submit" aria-label="Add goal" title="Add goal">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"></path></svg>
+              </button>
+            </form>
+            <ul class="goal-list" id="goal-list" aria-label="Daily coding goals"></ul>
+            <p class="goals-footnote">Just for you. Saved on this device.</p>
+          </article>
+        </section>
+      </main>
+      <footer class="footer"><span>Made for curious minds.</span><span>Powered by the <a href="https://docs.github.com/en/rest" target="_blank" rel="noreferrer">GitHub REST API</a></span></footer>
+    </div>
+  </body>
+</html>
