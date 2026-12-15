@@ -12,3 +12,14 @@ No build step, package installation, or API token is required.
 For example, from this folder you can run `python -m http.server 8000` and visit `http://localhost:8000`.
 
 The app uses the unauthenticated GitHub REST API, so requests are subject to GitHub's public API rate limits. Chart.js and the fonts are loaded from CDNs; an internet connection is needed for those assets and for GitHub profile data.
+
+
+
+# Further Expansions #
+
+I am planning to add something like this to the radar chart to show the person's capabilities in the field. Like it will have the following things to keep in mind:
+-> Core concepts
+-> Languages
+-> Projects
+
+.. I am still trying to fit other concepts though i have not given a mind to it yet.
