@@ -23,3 +23,6 @@ I am planning to add something like this to the radar chart to show the person's
 -> Projects
 
 .. I am still trying to fit other concepts though i have not given a mind to it yet.
+
+# To Do#
+Add a graph to showcase the overall ability of a individual as a coder.
